@@ -1,0 +1,37 @@
+================================================================================
+SEMANTIC VERSIONING & CONVENTIONAL COMMITS LOG — OSS INDONESIA (PRD + SKILL)
+================================================================================
+Nama Mahasiswa : Nifail Eka Nafie
+NIM            : 202310370311344
+Kelas          : Rekayasa Interaksi C
+Studi Kasus    : Aplikasi Mobile OSS Indonesia — Fitur Akses Lampiran Regulasi PDF
+Pendekatan     : Vibe Code — PRD + Skill (Worksheet 12)
+Skill Aktif    : govtech-mobile-ux-resilience (SKILL.md)
+================================================================================
+
+1. ATURAN SEMANTIC COMMIT
+-------------------------
+Format: <type>(<scope>): <description>
+Type  : feat, fix, docs, style, refactor, test, chore
+
+2. PEMETAAN COMMIT TERHADAP PRD (WORKSHEET 8) & SKILL RULES
+-----------------------------------------------------------
+- [chore(repo)]             : Inisialisasi struktur repositori, git hooks, dan Vite + React.
+- [docs(prd)]               : Penyusunan Product Requirements Document (PRD.txt & PRD.md) dari Worksheet 1-8.
+- [docs(skill)]             : Penambahan Agent Skill `govtech-mobile-ux-resilience` (SKILL.md) untuk standar
+                              aksesibilitas dokumen PDF pemerintah dan progressive error recovery.
+- [feat(attachment-list)]   : Implementasi UX-04 + Skill Rule 3 — Kartu lampiran dengan badge format PDF,
+                              ukuran berkas, jumlah halaman, tag kategori KBLI, indikator Offline Cache,
+                              serta fitur Intip Ringkasan (Quick Peek).
+- [feat(pdf-viewer)]        : Implementasi UX-01 + Skill Rule 1 — In-App PDF Viewer dengan fitur pencarian
+                              kata kunci di dalam dokumen (Keyword Highlight), pengatur Zoom (85%-130%),
+                              filter halaman, dan penyimpanan Offline otomatis.
+- [feat(quick-summary)]     : Implementasi UX-02 + Skill Rule 2 — Mode Darurat Baca Ringkasan Inti Regulasi
+                              (HTML Fallback) serta opsi Unduh PDF dan Buka di Pembaca PDF Eksternal.
+- [fix(error-recovery)]     : Implementasi UX-03 + Skill Rule 2 — Dialog 4-Tier Progressive Error Recovery
+                              menggantikan "403: Authentication failed", dilengkapi perbandingan visual
+                              Before (Bug Asli Worksheet 1) vs After (Desain Solusi UX-03).
+- [feat(simulator)]         : Implementasi SimulatorPanel + Skill Rule 4 — Simulasi 4 skenario (Normal 200 OK,
+                              Error 403 Bug Asli, Timeout Jaringan Lambat, Mode Offline) dengan Live Tracker
+                              pemenuhan metrik pengujian UX-01 s/d UX-04.
+- [docs(changelog)]         : Penyusunan CHANGELOG.md dan dokumentasi perbandingan PRD vs PRD + Skill.
