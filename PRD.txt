@@ -1,0 +1,100 @@
+================================================================================
+PRODUCT REQUIREMENTS DOCUMENT (PRD) — VIBE CODE: PRD + SKILL
+FITUR: PENAMPIL DOKUMEN LAMPIRAN REGULASI TERINTEGRASI & PEMULIHAN KENDALA AKSES
+       PDF PADA APLIKASI MOBILE OSS INDONESIA (+ SKILL UX RESILIENCE)
+================================================================================
+Versi          : 1.1.0 (PRD + Skill Edition)
+Status         : Approved for Implementation (Vibe Coding - Worksheet 12)
+Nama Mahasiswa : Nifail Eka Nafie
+NIM            : 202310370311344
+Kelas          : Rekayasa Interaksi C
+Produk         : Aplikasi Mobile OSS Indonesia (Online Single Submission)
+Fokus Masalah  : Kegagalan Membuka Lampiran Regulasi Berformat PDF (Worksheet 1-8)
+Skill Aktif    : govtech-mobile-ux-resilience (SKILL.md)
+================================================================================
+
+1. PRODUCT OVERVIEW
+-------------------
+Aplikasi OSS Indonesia digunakan oleh pelaku usaha untuk mengurus perizinan
+berusaha (NIB) dan mencari informasi regulasi secara elektronik. Berdasarkan
+investigasi pada Worksheet 1 s/d Worksheet 8, ditemukan masalah utama pada
+halaman Detail Regulasi (Peraturan Menteri ESDM Nomor 5 Tahun 2021): ketika
+pengguna memilih file lampiran regulasi berformat PDF, sistem mengalami error
+"Terjadi Kesalahan: 403 : Authentication failed" sehingga dokumen tidak dapat
+dibuka atau ditampilkan.
+
+Pada repositori kedua ini (Pendekatan PRD + Skill), spesifikasi PRD dasar
+dikombinasikan dengan Agent Skill "govtech-mobile-ux-resilience" (SKILL.md)
+untuk menghasilkan pengalaman pembacaan dokumen dan pemulihan kesalahan (error
+recovery) tingkat lanjut.
+
+2. USER PROBLEM & DESIGN CHALLENGE (WORKSHEET 1-7)
+--------------------------------------------------
+- Problem Statement (Worksheet 2):
+  Pelaku usaha yang menggunakan aplikasi OSS Indonesia untuk mengakses layanan
+  perizinan berusaha secara mandiri membutuhkan akses terhadap informasi regulasi
+  yang tersedia pada aplikasi, tetapi mengalami hambatan ketika file lampiran
+  regulasi tidak dapat dibuka atau ditampilkan setelah dipilih pada halaman detail
+  regulasi, sehingga pengguna tidak dapat memperoleh informasi yang terdapat dalam
+  dokumen dan proses pencarian maupun pemahaman informasi regulasi menjadi
+  terganggu.
+- Kutipan Wawancara Kunci (Worksheet 5 - Responden U5):
+  "Aku mencoba membuka lampiran dokumen yang formatnya PDF ... kendalanya,
+  lampiran PDF tersebut tidak bisa dibuka." — U5
+- Moment of Truth / MOT (Worksheet 7):
+  Tahap During: Ketika pengguna menekan tautan lampiran regulasi berformat PDF
+  pada halaman detail regulasi, tetapi dokumen tidak dapat dibuka.
+- Design Challenge / HMW Terpilih (Worksheet 2):
+  "How might we membantu pengguna mengakses file lampiran regulasi so that
+  pengguna dapat memperoleh informasi yang dibutuhkan tanpa mengalami hambatan?"
+
+3. USER PERSONA (WORKSHEET 6)
+-----------------------------
+- Nama Persona : Yuda (nama samaran)
+- Umur         : 21 Tahun
+- Pekerjaan    : Mahasiswa yang buka usaha di rumah
+- Kutipan      : "Saya ingin mengurus izin usaha mandiri dengan cepat dan jelas,
+                 tapi alurnya membingungkan saat dilempar dari aplikasi ke web,
+                 ditambah lampiran aturan PDF-nya tidak bisa dibuka sama sekali."
+
+4. PEMETAAN INSIGHT -> NEED -> REQUIREMENT (WORKSHEET 8) + PENGUATAN SKILL
+--------------------------------------------------------------------------
+[UX-01 | Prioritas P1 - Tinggi]
+- Requirement PRD : Membuka dan menampilkan dokumen PDF secara langsung pada
+                    halaman detail regulasi (In-App PDF Viewer).
+- Penguatan Skill : Dilengkapi pencarian kata kunci di dalam dokumen PDF
+                    (Keyword Highlight), pengatur Zoom (85%-130%), navigasi
+                    halaman, serta penyimpanan Offline Cache.
+
+[UX-02 | Prioritas P2 - Sedang]
+- Requirement PRD : Menyediakan pilihan untuk mengunduh dokumen PDF atau
+                    membukanya melalui aplikasi pembaca PDF lain.
+- Penguatan Skill : Dilengkapi Mode Baca Ringkasan Inti Persyaratan (HTML Text
+                    Fallback) agar pelaku usaha tetap bisa membaca syarat KBLI
+                    dan NIB meskipun file PDF gagal dimuat.
+
+[UX-03 | Prioritas P2 - Sedang]
+- Requirement PRD : Menampilkan pesan kesalahan berbahasa sederhana ketika PDF
+                    gagal dibuka serta menyediakan pilihan mencoba kembali
+                    (Coba Lagi) atau mengunduh dokumen.
+- Penguatan Skill : Menerapkan 4-Tier Progressive Error Recovery dan fitur
+                    perbandingan visual langsung antara Bug Asli (403 Error pada
+                    Worksheet 1) vs Desain Solusi Baru.
+
+[UX-04 | Prioritas P3 - Rendah]
+- Requirement PRD : Menampilkan nama dokumen dan format file pada bagian lampiran
+                    di halaman detail regulasi.
+- Penguatan Skill : Menampilkan badge format "PDF", ukuran file, jumlah halaman,
+                    kategori dokumen, indikator status "Tersimpan Offline", dan
+                    tombol "Intip Ringkasan (Quick Peek)".
+
+5. USER STORIES (WORKSHEET 8 BAGIAN B)
+--------------------------------------
+1. US-01: Membuka lampiran PDF secara langsung dari halaman detail regulasi.
+2. US-02: Mengunduh dokumen PDF atau membukanya melalui aplikasi pembaca PDF lain.
+3. US-03: Mendapatkan pesan yang jelas ketika lampiran PDF gagal dibuka.
+4. US-04: Mencoba kembali membuka lampiran PDF dari halaman detail regulasi tanpa
+   mengulangi pencarian dari awal.
+5. US-05: Melihat nama dan format dokumen pada bagian lampiran regulasi sebelum
+   membukanya.
+================================================================================
