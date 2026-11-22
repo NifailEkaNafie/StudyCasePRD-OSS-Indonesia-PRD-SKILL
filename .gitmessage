@@ -1,0 +1,18 @@
+# <type>(<scope>): <subject>
+#
+# [optional body]
+#
+# [optional footer(s)]
+#
+# --- PANDUAN SEMANTIC COMMIT (REKAYASA INTERAKSI - PRD + SKILL) ---
+# Type yang diizinkan:
+#   feat     : Penambahan fitur baru sesuai PRD (UX-01..UX-04) & Agent Skill
+#   fix      : Perbaikan bug atau masalah UX (penanganan error 403 lampiran PDF)
+#   docs     : Perubahan dokumentasi (PRD, SKILL, README, CHANGELOG, CONTRIBUTING)
+#   style    : Perubahan tampilan UI/CSS tanpa mengubah logika bisnis
+#   refactor : Restrukturisasi kode komponen tanpa mengubah perilaku eksternal
+#   test     : Penambahan atau pembaruan skenario pengujian di SimulatorPanel
+#   chore    : Pembaruan konfigurasi build, git hooks, atau dependensi
+#
+# Scope yang disarankan:
+#   skill, pdf-viewer, error-recovery, attachment-list, quick-summary, simulator, prd, repo
