@@ -7,36 +7,36 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id-I
 - **NIM**: 202310370311344
 - **Kelas**: Rekayasa Interaksi C
 - **Studi Kasus**: Perbaikan UX Akses Lampiran Regulasi PDF pada Aplikasi OSS Indonesia (Worksheet 1–8)
-- **Skill Terintegrasi**: `govtech-mobile-ux-resilience` ([`SKILL.md`](./SKILL.md))
+- **Paket Spesifikasi & Skill**: `PRD.md`, `AGENTS.md`, `UX-SPEC.md`, `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, `ACCEPTANCE-CRITERIA.md`, `SKILL.md`
 
 ---
 
-## [1.1.0] - 2026-11-22 (Release: PRD + Agent Skill)
+## [2.0.0] - 2026-11-27 (Release: Full PRD + Skill Specification-Driven Architecture)
 
-### Added (`feat`)
-- **`docs(skill)` — Integrasi Agent Skill `govtech-mobile-ux-resilience`**:
-  - Menambahkan spesifikasi `SKILL.md` (di root dan `.agents/skills/govtech-mobile-ux-resilience/SKILL.md`) yang mengatur 4 standar rekayasa interaksi tingkat lanjut di atas PRD dasar.
-- **`feat(pdf-viewer)` — Implementasi UX-01 (P1) + Skill Rule 1 (Interactive Reader & Offline Cache)**:
-  - Menambahkan fitur **Pencarian Kata Kunci di Dalam PDF (*In-Document Keyword Search & Highlight*)** beserta *quick chips* (`KBLI`, `NIB`, `Risiko`, `5 hari kerja`).
-  - Menambahkan pengatur ukuran tampilan (**Zoom Control** `85%`, `100%`, `115%`, `130%`) dan filter halaman.
-  - Menambahkan mekanisme **Simpan Offline Otomatis (*Offline Cache*)**: setiap berkas PDF yang telah dibuka atau diunduh otomatis tersimpan di perangkat sehingga tetap dapat diakses tanpa error meskipun server OSS mengalami gangguan.
-- **`feat(quick-summary)` — Implementasi UX-02 (P2) + Skill Rule 2 (Emergency HTML Text Fallback)**:
-  - Menambahkan komponen `QuickSummaryModal.jsx` (*Ringkasan Inti Persyaratan & KBLI*) sehingga apabila berkas PDF gagal dimuat, pelaku usaha (Persona **Yuda**) tetap dapat membaca intisari persyaratan hukum secara langsung tanpa terhambat.
-- **`feat(attachment-list)` — Implementasi UX-04 (P3) + Skill Rule 3 (Rich Metadata & Quick Peek)**:
-  - Memperkaya `AttachmentCard.jsx` dengan badge format **`PDF`**, ukuran berkas, jumlah halaman, tag kategori dokumen, indikator **`Tersimpan Offline`**, penanda kasus uji utama **Worksheet 1 & U5**, serta tombol **Intip Ringkasan**.
-- **`feat(simulator)` — Implementasi SimulatorPanel + Skill Rule 4 (4-Scenario & Live UX Metric Tracker)**:
-  - Menambahkan 4 mode simulasi: **Normal (200 OK)**, **Error 403 Auth Failed (Bug Asli Worksheet 1)**, **Jaringan Lambat / Timeout**, dan **Mode Offline Cache**.
-  - Menambahkan **Live Checklist Target Pengujian Worksheet 8 (`UX-01`, `UX-02`, `UX-03`, `UX-04`)** yang memverifikasi ketercapaian indikator secara *real-time*.
-
-### Fixed (`fix`)
-- **`fix(error-recovery)` — Implementasi UX-03 (P2) + Skill Rule 2 (4-Tier Progressive Error Recovery & Before/After View)**:
-  - Mengganti pesan error teknis `Terjadi Kesalahan: 403 : Authentication failed` dengan dialog pemulihan berlapis (*Coba Lagi via Server Cadangan*, *Unduh PDF*, *Baca Ringkasan Inti Tanpa PDF*, dan *Buka di Pembaca PDF Eksternal*).
-  - Menambahkan toggle **Perbandingan Visual Before (Bug Asli Worksheet 1) vs After (Solusi UX-03)** langsung di dalam modal untuk memudahkan evaluasi desain.
+### Added (`docs` & `feat`)
+- **`docs(specs)` — Paket Dokumentasi PRD + Skill Lengkap Sesuai Template Dosen**:
+  - Menambahkan `AGENTS.md`, `UX-SPEC.md`, `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, dan `ACCEPTANCE-CRITERIA.md` yang seluruhnya diadaptasi untuk studi kasus **Aplikasi OSS Indonesia (Worksheet 1–8)**.
+  - Memperbarui `SKILL.md` dan `.agents/skills/govtech-mobile-ux-resilience/SKILL.md` agar terhubung langsung dengan 6 dokumen sumber kebenaran.
+- **`refactor(architecture)` — Arsitektur Modular & Design Tokens (`AGENTS.md` Section 6)**:
+  - Memisahkan kode ke dalam `components/layout/`, `components/regulations/`, `components/viewer/`, `components/feedback/`, `services/`, `styles/tokens.css`, `styles/global.css`, dan `tests/`.
+- **`feat(persistence)` — Persistensi Data `localStorage` & Halaman Tersimpan Offline (`PAGE-06`)**:
+  - Menambahkan `storageService.js` untuk menyimpan *Offline Cache*, *Riwayat Unduhan PDF*, preferensi *Zoom* pembaca PDF, dan regulasi favorit (*Bookmark*) agar data tetap bertahan setelah *reload*.
+  - Menambahkan `SavedDocsView.jsx` dan `ConfirmModal.jsx` untuk manajemen cache & riwayat dengan dialog konfirmasi hapus yang aman.
+- **`feat(pdf-download)` — Generator Berkas `.pdf` Valid (`%PDF-1.4`)**:
+  - Meningkatkan `regulationService.js` agar unduhan menghasilkan file biner `%PDF-1.4` yang dapat langsung dibuka di aplikasi pembaca PDF perangkat.
+- **`feat(responsive)` — Tata Letak Responsif Multi-Device + Toggle Frame Mobile**:
+  - Mengimplementasikan `AppShell.jsx` dengan Desktop Sidebar (`240px`), Tablet adaptive layout, Mobile Sticky Bottom Nav, serta tombol *switcher* **Responsif / Frame Mobile (`430px`)** pada `SimulatorPanel.jsx`.
+- **`test(acceptance)` — Automated Verification Suite (`npm test`)**:
+  - Menambahkan `src/tests/ossApp.test.mjs` (6 skenario pengujian otomatis mencakup pencarian/filter, identitas PDF, keyword search count, akses normal/error 403/timeout/offline cache, persistensi `localStorage`, dan validitas `%PDF-1.4` — seluruhnya **Pass**).
 
 ---
+
+## [1.1.0] - 2026-11-22 (Release: Initial PRD + Agent Skill Prototype)
+
+### Added & Fixed
+- Menambahkan `SKILL.md`, pencarian kata kunci & highlight di dalam *In-App PDF Viewer*, `QuickSummaryModal.jsx`, *4-Tier Progressive Error Recovery* dengan toggle perbandingan *Bug Asli 403 Worksheet 1 vs Solusi Baru*, serta *SimulatorPanel* 4 skenario.
 
 ## [1.0.0] - 2026-11-22 (Baseline: PRD Foundation)
 
-### Added & Configured (`docs` & `chore`)
-- **`docs(prd)`**: Menyusun `PRD.txt` dan `PRD.md` dari hasil sintesis Worksheet 1 s/d Worksheet 8.
-- **`chore(repo)`**: Inisialisasi proyek React + Vite (`oss-mobile`), `.oxlintrc.json`, `.gitmessage`, dan Git Hooks (`.githooks/commit-msg`, `.githooks/pre-push`).
+### Added & Configured
+- Menyusun `PRD.md` & `PRD.txt` 12 bagian dari sintesis Worksheet 1–8, struktur awal `oss-mobile` (React + Vite), `.oxlintrc.json`, `.gitmessage`, dan Git Hooks (`.githooks/commit-msg`, `.githooks/pre-push`).
