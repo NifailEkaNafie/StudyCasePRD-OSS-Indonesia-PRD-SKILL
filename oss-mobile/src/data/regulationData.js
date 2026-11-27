@@ -20,6 +20,7 @@ export const REGULATIONS_DATA = [
     shortNumber: 'Permen ESDM No. 5 Tahun 2021',
     sector: 'Energi dan Sumber Daya Mineral',
     releaseDate: '1 April 2021',
+    releaseTimestamp: '2021-04-01',
     status: 'Berlaku',
     kbliCodes: ['49230', '46610', '35111'],
     summary:
@@ -27,10 +28,13 @@ export const REGULATIONS_DATA = [
     attachments: [
       {
         id: 'lampiran-iii-esdm-5-2021',
+        regulationId: 'permen-esdm-5-2021',
+        regulationShort: 'Permen ESDM No. 5 Tahun 2021',
         name: 'Lampiran III Peraturan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Lampiran_III_Permen_ESDM_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '2.4 MB',
+        sizeBytes: 2400000,
         pagesCount: 3,
         category: 'Standar PB UMKU & KBLI',
         isOriginalBugTarget: true,
@@ -77,10 +81,13 @@ export const REGULATIONS_DATA = [
       },
       {
         id: 'lampiran-iv-esdm-5-2021',
+        regulationId: 'permen-esdm-5-2021',
+        regulationShort: 'Permen ESDM No. 5 Tahun 2021',
         name: 'Lampiran IV Peraturan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Lampiran_IV_Permen_ESDM_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '1.9 MB',
+        sizeBytes: 1900000,
         pagesCount: 2,
         category: 'Standar Produk & Jasa',
         isOriginalBugTarget: false,
@@ -113,10 +120,13 @@ export const REGULATIONS_DATA = [
       },
       {
         id: 'lampiran-ii-esdm-5-2021',
+        regulationId: 'permen-esdm-5-2021',
+        regulationShort: 'Permen ESDM No. 5 Tahun 2021',
         name: 'Lampiran II Peraturan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Lampiran_II_Permen_ESDM_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '3.1 MB',
+        sizeBytes: 3100000,
         pagesCount: 2,
         category: 'Standar Usaha KBLI',
         isOriginalBugTarget: false,
@@ -149,10 +159,13 @@ export const REGULATIONS_DATA = [
       },
       {
         id: 'abstrak-esdm-5-2021',
+        regulationId: 'permen-esdm-5-2021',
+        regulationShort: 'Permen ESDM No. 5 Tahun 2021',
         name: 'Abstrak Peraturan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Abstrak_Permen_ESDM_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '640 KB',
+        sizeBytes: 640000,
         pagesCount: 1,
         category: 'Ringkasan Peraturan',
         isOriginalBugTarget: false,
@@ -177,10 +190,13 @@ export const REGULATIONS_DATA = [
       },
       {
         id: 'lampiran-i-esdm-5-2021',
+        regulationId: 'permen-esdm-5-2021',
+        regulationShort: 'Permen ESDM No. 5 Tahun 2021',
         name: 'Lampiran I Peraturan Menteri Energi dan Sumber Daya Mineral Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Lampiran_I_Permen_ESDM_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '2.8 MB',
+        sizeBytes: 2800000,
         pagesCount: 2,
         category: 'Standar Usaha Migas & Mineral',
         isOriginalBugTarget: false,
@@ -220,6 +236,7 @@ export const REGULATIONS_DATA = [
     shortNumber: 'PP No. 5 Tahun 2021',
     sector: 'Lintas Sektor / UMK & Usaha Mandiri',
     releaseDate: '2 Februari 2021',
+    releaseTimestamp: '2021-02-02',
     status: 'Berlaku',
     kbliCodes: ['10792', '56102', '47911'],
     summary:
@@ -227,10 +244,13 @@ export const REGULATIONS_DATA = [
     attachments: [
       {
         id: 'abstrak-pp-5-2021',
+        regulationId: 'pp-5-2021',
+        regulationShort: 'PP No. 5 Tahun 2021',
         name: 'Abstrak Peraturan Pemerintah Republik Indonesia Nomor 5 Tahun 2021',
         fileName: 'Abstrak_PP_No_5_Tahun_2021.pdf',
         format: 'PDF',
         size: '520 KB',
+        sizeBytes: 520000,
         pagesCount: 1,
         category: 'Ringkasan Peraturan',
         isOriginalBugTarget: false,
@@ -252,38 +272,97 @@ export const REGULATIONS_DATA = [
             ]
           }
         ]
+      },
+      {
+        id: 'lampiran-i-pp-5-2021',
+        regulationId: 'pp-5-2021',
+        regulationShort: 'PP No. 5 Tahun 2021',
+        name: 'Lampiran I Peraturan Pemerintah Nomor 5 Tahun 2021 — Matriks KBLI Usaha Mikro & Kecil',
+        fileName: 'Lampiran_I_PP_No_5_Tahun_2021.pdf',
+        format: 'PDF',
+        size: '4.2 MB',
+        sizeBytes: 4200000,
+        pagesCount: 2,
+        category: 'Matriks KBLI & Risiko',
+        isOriginalBugTarget: false,
+        keyHighlights: [
+          'Pelaku usaha perseorangan/rumahan mendaftar NIB menggunakan NIK KTP & kode KBLI 5 digit.',
+          'Usaha risiko rendah langsung mendapat pernyataan mandiri kesesuaian tata ruang.'
+        ],
+        description: 'Daftar kode KBLI dan persyaratan NIB untuk pelaku usaha mandiri dan UMKM.',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'LAMPIRAN I — PP NOMOR 5 TAHUN 2021',
+            subheading: 'DAFTAR BIDANG USAHA & KLASIFIKASI RISIKO UMKM',
+            clauses: [
+              '1. Pelaku usaha perseorangan (seperti mahasiswa wirausaha / pemilik usaha rumahan) dapat mendaftarkan NIB menggunakan NIK KTP dan data lokasi usaha.',
+              '2. Pemilihan kode KBLI 5 digit menentukan tingkat risiko dan dokumen pernyataan mandiri yang otomatis diterbitkan oleh sistem OSS.'
+            ]
+          },
+          {
+            pageNumber: 2,
+            heading: 'PERSYARATAN DASAR KESESUAIAN KEGIATAN PEMANFAATAN RUANG',
+            subheading: 'Ketentuan Lokasi Usaha Rumahan & Mikro',
+            clauses: [
+              '3. Untuk usaha mikro dan kecil dengan risiko rendah, pelaku usaha cukup mengisi pernyataan mandiri kesesuaian lokasi usaha tanpa menunggu verifikasi tata ruang yang rumit.'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'perbkpm-4-2021',
+    title: 'Pedoman dan Tata Cara Pelayanan Perizinan Berusaha Berbasis Risiko dan Fasilitas Penanaman Modal',
+    number: 'Peraturan Badan Koordinasi Penanaman Modal (BKPM) Nomor 4 Tahun 2021',
+    shortNumber: 'PerBKPM No. 4 Tahun 2021',
+    sector: 'Investasi & Perizinan',
+    releaseDate: '29 Maret 2021',
+    releaseTimestamp: '2021-03-29',
+    status: 'Berlaku',
+    kbliCodes: ['47911', '62019', '73100'],
+    summary:
+      'Pedoman teknis pendaftaran hak akses OSS, pengisian data usaha, verifikasi NIB, dan pengelolaan dokumen perizinan secara elektronik oleh pelaku usaha.',
+    attachments: [
+      {
+        id: 'panduan-nib-bkpm-4-2021',
+        regulationId: 'perbkpm-4-2021',
+        regulationShort: 'PerBKPM No. 4 Tahun 2021',
+        name: 'Lampiran I Peraturan BKPM Nomor 4 Tahun 2021 — Tata Cara Pendaftaran NIB Usaha Perseorangan',
+        fileName: 'Lampiran_I_PerBKPM_No_4_Tahun_2021.pdf',
+        format: 'PDF',
+        size: '1.5 MB',
+        sizeBytes: 1500000,
+        pagesCount: 2,
+        category: 'Panduan NIB Perseorangan',
+        isOriginalBugTarget: false,
+        keyHighlights: [
+          'Tahapan lengkap pendaftaran hak akses OSS untuk pelaku usaha perseorangan/UMK.',
+          'Panduan pencetakan NIB dan verifikasi kode KBLI secara mandiri di aplikasi OSS.'
+        ],
+        description:
+          'Alur lengkap registrasi akun OSS, pemilihan KBLI, pengisian skala modal usaha, hingga penerbitan NIB elektronik.',
+        pages: [
+          {
+            pageNumber: 1,
+            heading: 'LAMPIRAN I — PERATURAN BKPM NOMOR 4 TAHUN 2021',
+            subheading: 'TATA CARA PENDAFTARAN NIB BAGI PELAKU USAHA PERSEORANGAN',
+            clauses: [
+              '1. Pelaku usaha mendaftarkan hak akses menggunakan NIK yang tervalidasi pada sistem kependudukan.',
+              '2. Setelah masuk akun OSS, pelaku usaha melengkapi data bidang usaha (KBLI 5 digit), lokasi usaha, dan estimasi modal kerja.'
+            ]
+          },
+          {
+            pageNumber: 2,
+            heading: 'PENERBITAN & PEMBARUAN DATA NIB',
+            subheading: 'Dokumen Elektronik Berstempel Digital OSS',
+            clauses: [
+              '3. NIB diterbitkan secara otomatis dalam format PDF yang dapat diunduh dan diverifikasi melalui kode QR resmi OSS Indonesia.'
+            ]
+          }
+        ]
       }
     ]
   }
 ];
-
-export function triggerPdfDownload(attachment) {
-  const lines = [
-    attachment.name,
-    '====================================================================',
-    `Nama File : ${attachment.fileName}`,
-    `Format    : ${attachment.format} (${attachment.size})`,
-    `Kategori  : ${attachment.category}`,
-    '--------------------------------------------------------------------',
-    attachment.description,
-    ''
-  ];
-
-  attachment.pages.forEach((p) => {
-    lines.push(`[Halaman ${p.pageNumber}] ${p.heading}`);
-    lines.push(p.subheading);
-    p.clauses.forEach((c) => lines.push(`  - ${c}`));
-    lines.push('');
-  });
-
-  const textContent = lines.join('\n');
-  const blob = new Blob([textContent], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = attachment.fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
