@@ -11,6 +11,15 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id-I
 
 ---
 
+## [2.1.0] - 2026-11-27 (Release: Dedicated Repo, PRD in README & GitHub Pages Deployment)
+
+### Added & Changed (`docs`, `ci`, `build`)
+- **`docs(readme)`**: Menyematkan keseluruhan 12 bagian **Product Requirements Document (PRD)** secara langsung di dalam `README.md` beserta tabel navigasi cepat ke seluruh dokumen UX Skill (`AGENTS.md`, `UX-SPEC.md`, `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, `ACCEPTANCE-CRITERIA.md`, `SKILL.md`) dan tautan Live Deployment.
+- **`ci(deploy)`**: Menambahkan alur kerja CI/CD GitHub Actions (`.github/workflows/deploy.yml`) yang otomatis menjalankan `npm test`, `npm run build`, dan men-deploy aplikasi web `oss-mobile/dist` ke **GitHub Pages** (`https://nifailekanafie.github.io/StudyCasePRD-OSS-Indonesia-PRD-SKILL/`).
+- **`build(vite)`**: Mengatur `base: './'` pada `oss-mobile/vite.config.js` dan path relatif `./oss-icon.svg` pada `index.html` agar aset aplikasi termuat sempurna pada subpath GitHub Pages.
+
+---
+
 ## [2.0.0] - 2026-11-27 (Release: Full PRD + Skill Specification-Driven Architecture)
 
 ### Added (`docs` & `feat`)
