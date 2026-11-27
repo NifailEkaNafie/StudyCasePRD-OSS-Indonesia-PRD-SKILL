@@ -5,29 +5,52 @@ import {
   Sparkles,
   WifiOff,
   Clock,
-  CheckSquare
+  CheckSquare,
+  Monitor,
+  Smartphone
 } from 'lucide-react';
 
 export default function SimulatorPanel({
   simulationMode,
   setSimulationMode,
+  viewMode,
+  setViewMode,
   verifiedMetrics,
   cachedCount,
   lastActionLog
 }) {
   return (
-    <div className="simulator-panel skill-edition">
+    <section className="simulator-panel skill-edition" aria-label="Panel Simulasi Pengujian UX">
       <div className="simulator-header">
         <div className="simulator-badge skill-badge">
           <Sparkles size={14} />
-          <span>VIBE CODE: PRD + SKILL (`govtech-mobile-ux-resilience`)</span>
+          <span>VIBE CODE: PRD + SKILL (AGENTS.md • UX-SPEC • DESIGN-SYSTEM • AC)</span>
         </div>
-        <span className="simulator-student">Nifail Eka Nafie • 202310370311344</span>
-      </div>
 
-      <p className="simulator-desc">
-        <strong>Skill Rule 4 — 4-Scenario Moment of Truth Simulator:</strong> Uji ketahanan UX aplikasi OSS Indonesia terhadap berbagai kondisi kegagalan akses lampiran PDF:
-      </p>
+        <div className="simulator-right-controls">
+          <span className="simulator-student">Nifail Eka Nafie • 202310370311344</span>
+          <div className="viewport-switcher" role="group" aria-label="Mode tampilan">
+            <button
+              type="button"
+              className={`viewport-btn ${viewMode === 'responsive' ? 'active' : ''}`}
+              onClick={() => setViewMode('responsive')}
+              title="Tampilan Responsif Penuh (Desktop Sidebar / Mobile)"
+            >
+              <Monitor size={13} />
+              <span>Responsif</span>
+            </button>
+            <button
+              type="button"
+              className={`viewport-btn ${viewMode === 'mobile-frame' ? 'active' : ''}`}
+              onClick={() => setViewMode('mobile-frame')}
+              title="Pratinjau Bingkai Ponsel OSS Indonesia"
+            >
+              <Smartphone size={13} />
+              <span>Frame Mobile</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="simulator-controls-grid">
         <button
@@ -45,7 +68,7 @@ export default function SimulatorPanel({
           onClick={() => setSimulationMode('error403')}
         >
           <AlertTriangle size={14} />
-          <span>2. Error 403 (Bug Asli Worksheet 1)</span>
+          <span>2. Error 403 (Bug Asli WS 1)</span>
         </button>
 
         <button
@@ -63,13 +86,12 @@ export default function SimulatorPanel({
           onClick={() => setSimulationMode('offline')}
         >
           <WifiOff size={14} />
-          <span>4. Mode Offline ({cachedCount} Tersimpan)</span>
+          <span>4. Mode Offline ({cachedCount} Cache)</span>
         </button>
       </div>
 
-      {/* Live Tracker Target Pengujian Worksheet 8 */}
       <div className="metrics-tracker-bar">
-        <span className="metrics-label">Target Pengujian Worksheet 8:</span>
+        <span className="metrics-label">Status Target Pengujian Worksheet 8 & AC:</span>
         <div className="metrics-pills">
           <span className={`metric-pill ${verifiedMetrics.ux01 ? 'done' : ''}`}>
             <CheckSquare size={12} /> UX-01 (P1: Buka PDF)
@@ -91,6 +113,6 @@ export default function SimulatorPanel({
           <strong>Log Evaluasi UX:</strong> {lastActionLog}
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,257 +1,331 @@
 import React, { useState } from 'react';
-import { Home, FileText, HelpCircle, Settings, Wifi, BatteryCharging } from 'lucide-react';
-import { REGULATIONS_DATA, triggerPdfDownload } from './data/regulationData';
-import SimulatorPanel from './components/SimulatorPanel';
-import HomeView from './components/HomeView';
-import RegulationListView from './components/RegulationListView';
-import RegulationDetailView from './components/RegulationDetailView';
-import DocumentPreviewModal from './components/DocumentPreviewModal';
-import ErrorRecoveryModal from './components/ErrorRecoveryModal';
-import QuickSummaryModal from './components/QuickSummaryModal';
+import { REGULATIONS_DATA } from './data/regulationData';
+import {
+  loadCachedDocIds,
+  addCachedDocId,
+  removeCachedDocId,
+  loadDownloadHistory,
+  recordDownload,
+  clearDownloadHistory,
+  loadReaderZoom,
+  saveReaderZoom,
+  loadBookmarkedRegs,
+  toggleBookmarkedReg
+} from './services/storageService';
+import {
+  resolveAttachmentAccess,
+  findAllCachedAttachments,
+  triggerPdfDownload
+} from './services/regulationService';
+import AppShell from './components/layout/AppShell';
+import SimulatorPanel from './components/feedback/SimulatorPanel';
+import ToastBanner from './components/feedback/ToastBanner';
+import ConfirmModal from './components/feedback/ConfirmModal';
+import ErrorRecoveryModal from './components/feedback/ErrorRecoveryModal';
+import HomeView from './components/regulations/HomeView';
+import RegulationListView from './components/regulations/RegulationListView';
+import RegulationDetailView from './components/regulations/RegulationDetailView';
+import SavedDocsView from './components/regulations/SavedDocsView';
+import DocumentPreviewModal from './components/viewer/DocumentPreviewModal';
+import QuickSummaryModal from './components/viewer/QuickSummaryModal';
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState('detail'); // 'home' | 'list' | 'detail'
+  const [currentScreen, setCurrentScreen] = useState('detail'); // 'home' | 'list' | 'detail' | 'saved'
+  const [viewMode, setViewMode] = useState('responsive'); // 'responsive' | 'mobile-frame'
   const [selectedRegulation, setSelectedRegulation] = useState(REGULATIONS_DATA[0]);
   const [simulationMode, setSimulationMode] = useState('normal'); // 'normal' | 'error403' | 'timeout' | 'offline'
-  const [activeAttachment, setActiveAttachment] = useState(null);
-  const [errorAttachment, setErrorAttachment] = useState(null);
+
+  // Persistent Data States (AGENTS.md Section 5.5)
+  const [cachedIds, setCachedIds] = useState(() => loadCachedDocIds());
+  const [downloadHistory, setDownloadHistory] = useState(() => loadDownloadHistory());
+  const [zoomLevel, setZoomLevel] = useState(() => loadReaderZoom());
+  const [bookmarkedRegs, setBookmarkedRegs] = useState(() => loadBookmarkedRegs());
+
+  // Modal States
+  const [activeViewer, setActiveViewer] = useState(null); // { attachment, source }
+  const [errorState, setErrorState] = useState(null); // { attachment, reason }
   const [summaryAttachment, setSummaryAttachment] = useState(null);
-  const [cachedIds, setCachedIds] = useState(['abstrak-esdm-5-2021']);
+  const [confirmDialog, setConfirmDialog] = useState(null);
+
+  // Feedback & Metrics Tracker
+  const [toast, setToast] = useState(null);
   const [verifiedMetrics, setVerifiedMetrics] = useState({
     ux01: false,
     ux02: false,
     ux03: false,
-    ux04: true // Identitas nama, ukuran, dan format PDF sudah tampil sejak awal
+    ux04: true
   });
-  const [toastMessage, setToastMessage] = useState('');
   const [lastActionLog, setLastActionLog] = useState(
-    'UX-04 aktif (Identitas PDF & kategori tampil). Pilih "Buka PDF" atau "Intip Ringkasan" untuk menguji UX-01..UX-03.'
+    'UX-04 aktif (Identitas PDF & kategori tampil). Klik "Buka Lampiran PDF" atau pilih mode simulasi di atas untuk menguji UX-01..UX-03.'
   );
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage('');
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    window.clearTimeout(window.__ossToastTimer);
+    window.__ossToastTimer = window.setTimeout(() => {
+      setToast(null);
     }, 3800);
   };
 
-  const addToCache = (id) => {
-    setCachedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  const handleNavigate = (navId) => {
+    if (navId === 'home') {
+      setCurrentScreen('home');
+      setLastActionLog('Navigasi ke Beranda OSS Indonesia (PAGE-01).');
+    } else if (navId === 'regulations') {
+      setCurrentScreen('list');
+      setLastActionLog('Navigasi ke Daftar Regulasi Perizinan (PAGE-02).');
+    } else if (navId === 'saved') {
+      setCurrentScreen('saved');
+      setLastActionLog('Navigasi ke Dokumen Tersimpan Offline & Riwayat Unduhan (PAGE-06).');
+    }
+  };
+
+  const handleToggleBookmark = (regId) => {
+    const next = toggleBookmarkedReg(regId, bookmarkedRegs);
+    setBookmarkedRegs(next);
+    const added = next.includes(regId);
+    showToast(added ? 'Regulasi ditandai ke daftar favorit.' : 'Tanda regulasi dihapus.');
+  };
+
+  const handleChangeZoom = (newZoom) => {
+    const saved = saveReaderZoom(newZoom);
+    setZoomLevel(saved);
   };
 
   const handleOpenAttachment = (attachment) => {
-    const isAlreadyCached = cachedIds.includes(attachment.id);
+    const decision = resolveAttachmentAccess(simulationMode, attachment.id, cachedIds);
 
-    // Jika mode offline tetapi berkas sudah tersimpan di cache, tetap berhasil dibuka!
-    if (simulationMode === 'offline' && !isAlreadyCached) {
-      setErrorAttachment(attachment);
-      setActiveAttachment(null);
+    if (!decision.ok) {
+      setActiveViewer(null);
+      setErrorState({ attachment, reason: decision.reason });
       setVerifiedMetrics((m) => ({ ...m, ux03: true }));
       setLastActionLog(
-        `[Mode Offline] "${attachment.fileName}" belum disimpan offline. Menampilkan 4-Tier Error Recovery (UX-03).`
+        `[MOT Worksheet 7 - ${decision.reason}] Menampilkan 4-Tier Error Recovery & toggle perbandingan Bug Asli 403 (UX-03).`
       );
       return;
     }
 
-    if (simulationMode === 'error403' || simulationMode === 'timeout') {
-      setErrorAttachment(attachment);
-      setActiveAttachment(null);
-      setVerifiedMetrics((m) => ({ ...m, ux03: true }));
-      setLastActionLog(
-        `[MOT Worksheet 7 - ${simulationMode.toUpperCase()}] Menampilkan dialog 4-Tier Error Recovery & perbandingan Bug Asli 403 (UX-03).`
-      );
-      return;
-    }
-
-    // Mode Normal atau Offline Cache Hit
-    setErrorAttachment(null);
+    setErrorState(null);
     setSummaryAttachment(null);
-    setActiveAttachment(attachment);
-    addToCache(attachment.id);
+    setActiveViewer({ attachment, source: decision.source });
+    const nextCache = addCachedDocId(attachment.id, cachedIds);
+    setCachedIds(nextCache);
     setVerifiedMetrics((m) => ({ ...m, ux01: true }));
     setLastActionLog(
-      `[UX-01 + Skill Rule 1 Terpenuhi] Membuka "${attachment.fileName}" di Interactive PDF Reader (Search, Zoom, & Offline Cache aktif).`
+      decision.source === 'offline-cache'
+        ? `[AC-013 Offline Cache Hit] Membuka "${attachment.fileName}" langsung dari penyimpanan offline lokal.`
+        : `[UX-01 + Skill Rule 1] Membuka "${attachment.fileName}" di In-App PDF Viewer & otomatis disimpan ke cache.`
     );
   };
 
   const handleDownloadAttachment = (attachment) => {
     triggerPdfDownload(attachment);
-    addToCache(attachment.id);
+    const nextCache = addCachedDocId(attachment.id, cachedIds);
+    setCachedIds(nextCache);
+    const nextHistory = recordDownload(attachment, downloadHistory);
+    setDownloadHistory(nextHistory);
     setVerifiedMetrics((m) => ({ ...m, ux02: true }));
-    showToast(`Berhasil mengunduh & menyimpan offline: ${attachment.fileName}`);
+    showToast(`Berhasil mengunduh ${attachment.fileName} (${attachment.size}) & disimpan offline.`);
     setLastActionLog(
-      `[UX-02 Terpenuhi] Berkas "${attachment.fileName}" berhasil diunduh dan ditandai "Tersimpan Offline".`
+      `[UX-02 & AC-007] Berkas "${attachment.fileName}" berhasil diunduh, dicatat di Riwayat Unduhan, & masuk Cache Offline.`
     );
   };
 
   const handleOpenExternalReader = (attachment) => {
-    setErrorAttachment(null);
-    setActiveAttachment(attachment);
-    addToCache(attachment.id);
+    setErrorState(null);
+    setActiveViewer({ attachment, source: 'online' });
+    const nextCache = addCachedDocId(attachment.id, cachedIds);
+    setCachedIds(nextCache);
     setVerifiedMetrics((m) => ({ ...m, ux01: true, ux02: true }));
-    showToast(`Membuka ${attachment.fileName} melalui Pembaca PDF Eksternal`);
+    showToast(`Membuka ${attachment.fileName} melalui Aplikasi Pembaca PDF Perangkat.`);
     setLastActionLog(
-      `[UX-02 Terpenuhi] Membuka "${attachment.fileName}" melalui alternatif aplikasi pembaca PDF perangkat.`
+      `[UX-02 / US-02] Membuka "${attachment.fileName}" melalui alternatif aplikasi pembaca PDF perangkat.`
     );
   };
 
   const handleRetryOpen = (attachment) => {
     setSimulationMode('normal');
-    setErrorAttachment(null);
-    setActiveAttachment(attachment);
-    addToCache(attachment.id);
+    setErrorState(null);
+    setActiveViewer({ attachment, source: 'online' });
+    const nextCache = addCachedDocId(attachment.id, cachedIds);
+    setCachedIds(nextCache);
     setVerifiedMetrics((m) => ({ ...m, ux01: true, ux03: true }));
-    showToast('Server Cadangan terhubung! Dokumen PDF berhasil dimuat ulang.');
+    showToast('Server cadangan terhubung! Dokumen PDF berhasil dimuat ulang.');
     setLastActionLog(
-      `[US-04 & UX-03 Terpenuhi] Pengguna menekan "Coba Lagi via Server Cadangan" dan berhasil membuka "${attachment.fileName}" tanpa mengulang pencarian.`
+      `[US-04 & AC-011] Tombol "Coba Lagi" memuat ulang "${attachment.fileName}" langsung tanpa mengulang pencarian dari awal.`
     );
   };
 
   const handleOpenQuickSummary = (attachment) => {
-    setErrorAttachment(null);
+    setErrorState(null);
     setSummaryAttachment(attachment);
-    setVerifiedMetrics((m) => ({ ...m, ux02: true, ux03: true }));
+    setVerifiedMetrics((m) => ({ ...m, ux02: true }));
     setLastActionLog(
-      `[Skill Rule 2 & 3 - Fallback UX-02] Menampilkan Ringkasan Inti Persyaratan untuk "${attachment.fileName}".`
+      `[Skill Rule 2 & 3] Membuka Ringkasan Inti Persyaratan NIB/KBLI untuk "${attachment.fileName}".`
     );
   };
 
+  const handleRequestRemoveCache = (attachment) => {
+    setConfirmDialog({
+      title: 'Hapus Dokumen dari Cache Offline?',
+      message: `Dokumen "${attachment.name}" tidak lagi tersedia saat Mode Offline kecuali dibuka atau diunduh kembali.`,
+      confirmLabel: 'Hapus dari Cache',
+      onConfirm: () => {
+        const nextCache = removeCachedDocId(attachment.id, cachedIds);
+        setCachedIds(nextCache);
+        setConfirmDialog(null);
+        showToast(`"${attachment.fileName}" dihapus dari Cache Offline.`);
+        setLastActionLog(`[AC-014] Menghapus "${attachment.fileName}" dari penyimpanan Cache Offline.`);
+      }
+    });
+  };
+
+  const handleRequestClearHistory = () => {
+    setConfirmDialog({
+      title: 'Bersihkan Seluruh Riwayat Unduhan?',
+      message: 'Semua catatan riwayat unduhan PDF pada browser ini akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+      confirmLabel: 'Bersihkan Riwayat',
+      onConfirm: () => {
+        const empty = clearDownloadHistory();
+        setDownloadHistory(empty);
+        setConfirmDialog(null);
+        showToast('Seluruh riwayat unduhan berhasil dibersihkan.');
+        setLastActionLog('[AC-014] Riwayat unduhan PDF dibersihkan secara persisten.');
+      }
+    });
+  };
+
+  const cachedAttachments = findAllCachedAttachments(REGULATIONS_DATA, cachedIds);
+
   return (
-    <div className="app-workspace">
-      <SimulatorPanel
-        simulationMode={simulationMode}
-        setSimulationMode={setSimulationMode}
-        verifiedMetrics={verifiedMetrics}
-        cachedCount={cachedIds.length}
-        lastActionLog={lastActionLog}
-      />
+    <div className="app-root-wrapper">
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 
-      <div className="mobile-phone-frame">
-        <div className="phone-status-bar">
-          <span className="status-time">21.41</span>
-          <div className="status-icons">
-            <Wifi size={14} />
-            <BatteryCharging size={15} />
-            <span className="battery-pct">94%</span>
-          </div>
-        </div>
-
-        {toastMessage && <div className="oss-toast-banner">{toastMessage}</div>}
-
-        <div className="phone-screen-body">
-          {currentScreen === 'home' && (
-            <HomeView
-              onOpenRegulations={() => {
-                setCurrentScreen('list');
-                setLastActionLog('Membuka daftar Regulasi OSS Indonesia.');
-              }}
-            />
-          )}
-
-          {currentScreen === 'list' && (
-            <RegulationListView
-              regulations={REGULATIONS_DATA}
-              onBack={() => setCurrentScreen('home')}
-              onSelectRegulation={(reg) => {
-                setSelectedRegulation(reg);
-                setCurrentScreen('detail');
-                setLastActionLog(`Membuka Detail Regulasi: ${reg.shortNumber}`);
-              }}
-            />
-          )}
-
-          {currentScreen === 'detail' && (
-            <RegulationDetailView
-              regulation={selectedRegulation}
-              cachedIds={cachedIds}
-              onBack={() => setCurrentScreen('list')}
-              onOpenAttachment={handleOpenAttachment}
-              onDownloadAttachment={handleDownloadAttachment}
-              onQuickSummary={handleOpenQuickSummary}
-            />
-          )}
-
-          {activeAttachment && (
-            <DocumentPreviewModal
-              attachment={activeAttachment}
-              isCached={cachedIds.includes(activeAttachment.id)}
-              onClose={() => setActiveAttachment(null)}
-              onDownload={handleDownloadAttachment}
-              onOpenExternal={handleOpenExternalReader}
-              onSaveOffline={(att) => {
-                addToCache(att.id);
-                showToast(`${att.fileName} disimpan untuk akses Offline`);
-              }}
-            />
-          )}
-
-          {errorAttachment && (
-            <ErrorRecoveryModal
-              attachment={errorAttachment}
-              errorType={simulationMode}
-              onRetry={handleRetryOpen}
-              onDownload={handleDownloadAttachment}
-              onOpenExternal={handleOpenExternalReader}
-              onOpenQuickSummary={handleOpenQuickSummary}
-              onClose={() => setErrorAttachment(null)}
-            />
-          )}
-
-          {summaryAttachment && (
-            <QuickSummaryModal
-              attachment={summaryAttachment}
-              onClose={() => setSummaryAttachment(null)}
-              onOpenFullPdf={(att) => {
-                setSummaryAttachment(null);
-                handleRetryOpen(att);
-              }}
-              onDownloadPdf={handleDownloadAttachment}
-            />
-          )}
-        </div>
-
-        <div className="oss-bottom-nav">
-          <button
-            type="button"
-            className={`nav-tab ${currentScreen === 'home' ? 'active' : ''}`}
-            onClick={() => setCurrentScreen('home')}
-          >
-            <Home size={18} />
-            <span>Beranda</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-tab ${currentScreen === 'list' || currentScreen === 'detail' ? 'active' : ''}`}
-            onClick={() => setCurrentScreen('detail')}
-          >
-            <FileText size={18} />
-            <span>Informasi</span>
-          </button>
-
-          <button
-            type="button"
-            className="nav-tab"
-            onClick={() =>
-              showToast('Fokus studi kasus Worksheet 1-8 berada pada menu Informasi -> Regulasi')
-            }
-          >
-            <HelpCircle size={18} />
-            <span>Bantuan</span>
-          </button>
-
-          <button
-            type="button"
-            className="nav-tab"
-            onClick={() =>
-              showToast('Persona Aktif: Yuda (21 thn, Mahasiswa Pemilik Usaha Mandiri)')
-            }
-          >
-            <Settings size={18} />
-            <span>Pengaturan</span>
-          </button>
-        </div>
+      <div className="simulator-outer-wrap">
+        <SimulatorPanel
+          simulationMode={simulationMode}
+          setSimulationMode={setSimulationMode}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          verifiedMetrics={verifiedMetrics}
+          cachedCount={cachedIds.length}
+          lastActionLog={lastActionLog}
+        />
       </div>
+
+      <AppShell
+        currentScreen={currentScreen}
+        onNavigate={handleNavigate}
+        cachedCount={cachedIds.length}
+        downloadCount={downloadHistory.length}
+        viewMode={viewMode}
+      >
+        {currentScreen === 'home' && (
+          <HomeView
+            regulations={REGULATIONS_DATA}
+            cachedCount={cachedIds.length}
+            downloadCount={downloadHistory.length}
+            onOpenRegulations={() => setCurrentScreen('list')}
+            onSelectRegulation={(reg) => {
+              setSelectedRegulation(reg);
+              setCurrentScreen('detail');
+              setLastActionLog(`Membuka Detail Regulasi: ${reg.shortNumber}`);
+            }}
+            onOpenSaved={() => setCurrentScreen('saved')}
+          />
+        )}
+
+        {currentScreen === 'list' && (
+          <RegulationListView
+            regulations={REGULATIONS_DATA}
+            bookmarkedRegs={bookmarkedRegs}
+            onToggleBookmark={handleToggleBookmark}
+            onBack={() => setCurrentScreen('home')}
+            onSelectRegulation={(reg) => {
+              setSelectedRegulation(reg);
+              setCurrentScreen('detail');
+              setLastActionLog(`Membuka Detail Regulasi: ${reg.shortNumber}`);
+            }}
+          />
+        )}
+
+        {currentScreen === 'detail' && (
+          <RegulationDetailView
+            regulation={selectedRegulation}
+            cachedIds={cachedIds}
+            isBookmarked={bookmarkedRegs.includes(selectedRegulation.id)}
+            onToggleBookmark={handleToggleBookmark}
+            onBack={() => setCurrentScreen('list')}
+            onOpenAttachment={handleOpenAttachment}
+            onDownloadAttachment={handleDownloadAttachment}
+            onQuickSummary={handleOpenQuickSummary}
+          />
+        )}
+
+        {currentScreen === 'saved' && (
+          <SavedDocsView
+            cachedAttachments={cachedAttachments}
+            downloadHistory={downloadHistory}
+            onOpenAttachment={handleOpenAttachment}
+            onDownloadAttachment={handleDownloadAttachment}
+            onRequestRemoveCache={handleRequestRemoveCache}
+            onRequestClearHistory={handleRequestClearHistory}
+            onExploreRegulations={() => setCurrentScreen('list')}
+          />
+        )}
+      </AppShell>
+
+      {/* Modals */}
+      {activeViewer && (
+        <DocumentPreviewModal
+          attachment={activeViewer.attachment}
+          isCached={cachedIds.includes(activeViewer.attachment.id)}
+          accessSource={activeViewer.source}
+          zoomLevel={zoomLevel}
+          onChangeZoom={handleChangeZoom}
+          onClose={() => setActiveViewer(null)}
+          onDownload={handleDownloadAttachment}
+          onOpenExternal={handleOpenExternalReader}
+          onSaveOffline={(att) => {
+            const nextCache = addCachedDocId(att.id, cachedIds);
+            setCachedIds(nextCache);
+            showToast(`${att.fileName} disimpan untuk akses Offline.`);
+          }}
+        />
+      )}
+
+      {errorState && (
+        <ErrorRecoveryModal
+          attachment={errorState.attachment}
+          errorReason={errorState.reason}
+          onRetry={handleRetryOpen}
+          onDownload={handleDownloadAttachment}
+          onOpenExternal={handleOpenExternalReader}
+          onOpenQuickSummary={handleOpenQuickSummary}
+          onClose={() => setErrorState(null)}
+        />
+      )}
+
+      {summaryAttachment && (
+        <QuickSummaryModal
+          attachment={summaryAttachment}
+          onClose={() => setSummaryAttachment(null)}
+          onOpenFullPdf={(att) => {
+            setSummaryAttachment(null);
+            handleRetryOpen(att);
+          }}
+          onDownloadPdf={handleDownloadAttachment}
+        />
+      )}
+
+      <ConfirmModal
+        isOpen={Boolean(confirmDialog)}
+        title={confirmDialog?.title || ''}
+        message={confirmDialog?.message || ''}
+        confirmLabel={confirmDialog?.confirmLabel || 'Hapus'}
+        onConfirm={() => confirmDialog?.onConfirm?.()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   );
 }

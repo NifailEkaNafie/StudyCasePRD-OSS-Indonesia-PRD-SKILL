@@ -1,9 +1,7 @@
 import React from 'react';
 import { BookOpenCheck, Download, Eye, X, CheckCircle2 } from 'lucide-react';
 
-// Implementasi Skill Rule 2 & Rule 3 (Emergency HTML Summary Fallback & Quick Peek):
-// Memungkinkan pelaku usaha (Persona Yuda) membaca intisari persyaratan NIB/KBLI
-// secara instan sebelum atau saat dokumen PDF mengalami kendala teknis.
+// Implementasi Skill Rule 2 & Rule 3 (Emergency HTML Summary Fallback & Quick Peek)
 export default function QuickSummaryModal({
   attachment,
   onClose,
@@ -13,13 +11,13 @@ export default function QuickSummaryModal({
   if (!attachment) return null;
 
   return (
-    <div className="error-modal-backdrop">
-      <div className="error-modal-sheet summary-sheet">
-        <div className="error-modal-top">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Ringkasan Inti Regulasi">
+      <div className="modal-card">
+        <div className="modal-top-bar">
           <span className="ux-tag-summary">
-            <BookOpenCheck size={12} /> Ringkasan Inti Regulasi (Skill Fallback UX-02)
+            <BookOpenCheck size={13} /> Ringkasan Inti Regulasi (Fallback UX-02)
           </span>
-          <button type="button" className="error-close-btn" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Tutup">
             <X size={18} />
           </button>
         </div>
@@ -38,14 +36,14 @@ export default function QuickSummaryModal({
           <ul>
             {attachment.keyHighlights.map((point, idx) => (
               <li key={idx}>
-                <CheckCircle2 size={14} color="#16a34a" className="point-icon" />
+                <CheckCircle2 size={15} color="#16a34a" className="point-icon" />
                 <span>{point}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="error-modal-actions">
+        <div className="modal-actions-stack">
           <button
             type="button"
             className="btn-error-retry"

@@ -9,12 +9,10 @@ import {
   Eye
 } from 'lucide-react';
 
-// Implementasi UX-03 (P2), UX-02, US-02, US-03, US-04 + Skill Rule 2:
-// 1. 4-Tier Progressive Error Recovery (Retry, Download, Emergency HTML Summary, External Reader)
-// 2. Toggle Perbandingan Visual Before (Bug Asli 403 Worksheet 1) vs After (Solusi UX-03)
+// PAGE-05: 4-Tier Progressive Error Recovery + Before/After Bug 403 Toggle (UX-03 + Skill Rule 2)
 export default function ErrorRecoveryModal({
   attachment,
-  errorType,
+  errorReason,
   onRetry,
   onDownload,
   onOpenExternal,
@@ -25,19 +23,38 @@ export default function ErrorRecoveryModal({
 
   if (!attachment) return null;
 
-  const isTimeout = errorType === 'timeout';
+  const getTitleAndMessage = () => {
+    if (errorReason === 'timeout') {
+      return {
+        title: 'Koneksi ke Server Dokumen Sedang Lambat',
+        message: `Lampiran ${attachment.name} (${attachment.format}, ${attachment.size}) melewati batas waktu tunggu saat dimuat di dalam aplikasi.`
+      };
+    }
+    if (errorReason === 'offline-uncached') {
+      return {
+        title: 'Perangkat Sedang Offline & Dokumen Belum Tersimpan',
+        message: `Lampiran ${attachment.name} (${attachment.format}, ${attachment.size}) belum tersimpan di Cache Offline perangkat Anda.`
+      };
+    }
+    return {
+      title: 'Dokumen PDF Belum Dapat Ditampilkan Langsung',
+      message: `Lampiran ${attachment.name} (${attachment.format}, ${attachment.size}) saat ini belum dapat dibuka langsung karena kendala akses server dokumen.`
+    };
+  };
+
+  const { title, message } = getTitleAndMessage();
 
   return (
-    <div className="error-modal-backdrop">
-      <div className="error-modal-sheet">
-        <div className="error-modal-top">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Pemulihan Kendala Akses PDF">
+      <div className="modal-card">
+        <div className="modal-top-bar">
           <span className="ux-tag-error">4-Tier Error Recovery (UX-03 + Skill Rule 2)</span>
-          <button type="button" className="error-close-btn" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Tutup">
             <X size={18} />
           </button>
         </div>
 
-        {/* Toggle Perbandingan Before (Bug Asli Worksheet 1) vs After (Desain Baru) */}
+        {/* Toggle Perbandingan Visual Before (Bug Asli Worksheet 1) vs After (Desain Baru UX-03) */}
         <div className="compare-toggle-bar">
           <button
             type="button"
@@ -51,17 +68,14 @@ export default function ErrorRecoveryModal({
             className={`compare-tab ${showOriginalBugView ? 'active-bug' : ''}`}
             onClick={() => setShowOriginalBugView(true)}
           >
-            <Eye size={12} /> Lihat Bug Asli (Worksheet 1)
+            <Eye size={13} /> Lihat Bug Asli (Worksheet 1)
           </button>
         </div>
 
         {showOriginalBugView ? (
-          /* Replikasi Tampilan Bug Asli dari Screenshot Worksheet 1 Halaman 3 */
           <div className="original-bug-box">
             <div className="original-bug-icon">i</div>
-            <p className="original-bug-text">
-              Terjadi Kesalahan: 403 : Authentication failed
-            </p>
+            <p className="original-bug-text">Terjadi Kesalahan: 403 : Authentication failed</p>
             <button
               type="button"
               className="original-bug-btn"
@@ -70,7 +84,9 @@ export default function ErrorRecoveryModal({
               Coba Lagi (Kembali ke Solusi Baru)
             </button>
             <p className="original-bug-note">
-              ⚠️ <strong>Masalah pada Aplikasi Asli (Worksheet 1 & U5):</strong> Pesan teknis kaku, tidak menjelaskan penyebab kepada pelaku usaha, dan tidak menyediakan opsi unduh maupun alternatif membaca dokumen.
+              ⚠️ <strong>Masalah pada Aplikasi Asli (Worksheet 1 & U5):</strong> Pesan teknis
+              kaku, tidak menjelaskan penyebab kepada pelaku usaha, dan tidak menyediakan opsi
+              unduh maupun alternatif membaca dokumen.
             </p>
           </div>
         ) : (
@@ -79,22 +95,14 @@ export default function ErrorRecoveryModal({
               <AlertCircle size={30} color="#dc2626" />
             </div>
 
-            <h3 className="error-modal-title">
-              {isTimeout
-                ? 'Koneksi ke Server Dokumen Sedang Lambat'
-                : 'Dokumen PDF Belum Dapat Ditampilkan Langsung'}
-            </h3>
-
-            <p className="error-modal-message">
-              Lampiran <strong>{attachment.name}</strong> ({attachment.format}, {attachment.size})
-              belum dapat dibuka langsung di layar ini karena kendala akses server dokumen.
-            </p>
+            <h3 className="error-modal-title">{title}</h3>
+            <p className="error-modal-message">{message}</p>
 
             <div className="error-guidance-box">
               <strong>Pilih salah satu tindakan agar Anda tetap mendapatkan informasi regulasi:</strong>
             </div>
 
-            <div className="error-modal-actions">
+            <div className="modal-actions-stack">
               <button
                 type="button"
                 className="btn-error-retry"

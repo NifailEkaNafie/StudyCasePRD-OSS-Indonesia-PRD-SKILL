@@ -1,9 +1,7 @@
 import React from 'react';
 import { FileText, Download, Eye, BookOpenCheck, CheckCircle2, Sparkles } from 'lucide-react';
 
-// Implementasi UX-04 (P3) & US-05 + Skill Rule 3 (Rich Document Identity & Quick Peek):
-// Menampilkan nama dokumen, format file (PDF), ukuran berkas, jumlah halaman,
-// kategori KBLI, status Offline Cache, serta tombol Intip Ringkasan
+// Implementasi UX-04 (P3) & US-05 + Skill Rule 3 (Rich Document Identity & Quick Peek)
 export default function AttachmentCard({
   attachment,
   isCached,
@@ -12,17 +10,17 @@ export default function AttachmentCard({
   onQuickSummary
 }) {
   return (
-    <div className={`attachment-card ${attachment.isOriginalBugTarget ? 'featured-bug-card' : ''}`}>
+    <article className={`attachment-card ${attachment.isOriginalBugTarget ? 'featured-bug-card' : ''}`}>
       {attachment.isOriginalBugTarget && (
         <div className="case-study-ribbon">
-          <Sparkles size={11} />
+          <Sparkles size={12} />
           <span>Kasus Uji Utama Worksheet 1 & Responden U5 (Worksheet 5)</span>
         </div>
       )}
 
       <div className="attachment-card-main">
-        <div className="attachment-icon-box">
-          <FileText size={20} color="#1d4ed8" />
+        <div className="attachment-icon-box" aria-hidden="true">
+          <FileText size={20} color="#1e3a8a" />
           <span className="pdf-format-pill">{attachment.format}</span>
         </div>
 
@@ -30,16 +28,18 @@ export default function AttachmentCard({
           <div className="attachment-meta-row">
             <span className="format-badge">Format: {attachment.format}</span>
             <span className="size-badge">{attachment.size}</span>
-            <span className="pages-badge">{attachment.pagesCount} Hal</span>
+            <span className="pages-badge">{attachment.pagesCount} Halaman</span>
             <span className="category-badge">{attachment.category}</span>
-            {isCached && (
+            {isCached ? (
               <span className="cached-badge">
-                <CheckCircle2 size={10} /> Tersimpan Offline
+                <CheckCircle2 size={11} /> Tersimpan Offline
               </span>
+            ) : (
+              <span className="online-badge">Siap Dibuka</span>
             )}
           </div>
 
-          <h4 className="attachment-title">{attachment.name}</h4>
+          <h3 className="attachment-title">{attachment.name}</h3>
           <p className="attachment-filename">{attachment.fileName}</p>
           <p className="attachment-desc">{attachment.description}</p>
         </div>
@@ -51,8 +51,8 @@ export default function AttachmentCard({
           className="btn-primary-open"
           onClick={() => onOpenAttachment(attachment)}
         >
-          <Eye size={14} />
-          <span>Buka PDF</span>
+          <Eye size={15} />
+          <span>Buka Lampiran PDF</span>
         </button>
 
         <button
@@ -61,7 +61,7 @@ export default function AttachmentCard({
           onClick={() => onQuickSummary(attachment)}
           title="Intip Ringkasan Inti Persyaratan (Skill Rule 3)"
         >
-          <BookOpenCheck size={14} />
+          <BookOpenCheck size={15} />
           <span>Intip Ringkasan</span>
         </button>
 
@@ -71,10 +71,10 @@ export default function AttachmentCard({
           onClick={() => onDownloadAttachment(attachment)}
           title="Unduh Dokumen PDF (UX-02)"
         >
-          <Download size={14} />
+          <Download size={15} />
           <span>Unduh</span>
         </button>
       </div>
-    </div>
+    </article>
   );
 }

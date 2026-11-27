@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ChevronLeft,
+  ChevronRight,
   Download,
   ExternalLink,
   FileText,
@@ -8,33 +9,45 @@ import {
   Search,
   ZoomIn,
   ZoomOut,
-  BookmarkCheck
+  BookmarkCheck,
+  X
 } from 'lucide-react';
+import { countKeywordMatches } from '../../services/regulationService';
 
-// Implementasi UX-01 (P1) & US-01 + Skill Rule 1 (Interactive In-App PDF Reader & Offline Caching):
-// Dilengkapi pencarian kata kunci di dalam PDF, kontrol Zoom, filter halaman, dan status Offline Cache
+// PAGE-04: In-App PDF Viewer (UX-01 + Skill Rule 1)
+// Fitur: Pencarian Kata Kunci + Highlight + Match Count, Zoom Persisten, Navigasi Halaman, Offline Cache
 export default function DocumentPreviewModal({
   attachment,
   isCached,
+  accessSource,
+  zoomLevel,
+  onChangeZoom,
   onClose,
   onDownload,
   onOpenExternal,
   onSaveOffline
 }) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [zoomLevel, setZoomLevel] = useState(100);
   const [selectedPage, setSelectedPage] = useState('all');
 
   if (!attachment) return null;
 
   const quickKeywords = ['NIB', 'KBLI', 'Risiko', '5 (lima) hari', 'Sertifikat'];
+  const pagesToShow =
+    selectedPage === 'all'
+      ? attachment.pages
+      : attachment.pages.filter((p) => String(p.pageNumber) === String(selectedPage));
+
+  const matchCount = countKeywordMatches(pagesToShow, searchTerm);
 
   const highlightText = (text, keyword) => {
-    if (!keyword.trim()) return text;
-    const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const clean = keyword.trim();
+    if (!clean) return text;
+    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${escaped})`, 'gi');
     const parts = text.split(regex);
     return parts.map((part, idx) =>
-      regex.test(part) ? (
+      part.toLowerCase() === clean.toLowerCase() ? (
         <mark key={idx} className="pdf-highlight-mark">
           {part}
         </mark>
@@ -44,17 +57,22 @@ export default function DocumentPreviewModal({
     );
   };
 
-  const pagesToShow =
-    selectedPage === 'all'
-      ? attachment.pages
-      : attachment.pages.filter((p) => String(p.pageNumber) === String(selectedPage));
+  const handleStepPage = (dir) => {
+    if (selectedPage === 'all') {
+      setSelectedPage('1');
+      return;
+    }
+    const curr = Number(selectedPage);
+    const next = Math.max(1, Math.min(attachment.pagesCount, curr + dir));
+    setSelectedPage(String(next));
+  };
 
   return (
-    <div className="pdf-viewer-overlay">
-      <div className="pdf-viewer-container">
+    <div className="modal-backdrop viewer-backdrop" role="dialog" aria-modal="true" aria-label={attachment.name}>
+      <div className="pdf-viewer-dialog">
         {/* Header Viewer */}
         <div className="pdf-viewer-header">
-          <button type="button" className="icon-back-btn" onClick={onClose} aria-label="Tutup">
+          <button type="button" className="icon-back-btn" onClick={onClose} aria-label="Tutup Penampil PDF">
             <ChevronLeft size={22} />
           </button>
 
@@ -68,8 +86,11 @@ export default function DocumentPreviewModal({
                   <BookmarkCheck size={11} /> Tersimpan Offline
                 </span>
               )}
+              {accessSource === 'offline-cache' && (
+                <span className="pdf-cache-source-pill">Dibuka dari Cache Offline</span>
+              )}
             </div>
-            <h4 className="pdf-header-title">{attachment.name}</h4>
+            <h3 className="pdf-header-title">{attachment.name}</h3>
           </div>
 
           <button
@@ -77,41 +98,63 @@ export default function DocumentPreviewModal({
             className="pdf-header-download-btn"
             onClick={() => onDownload(attachment)}
             title="Unduh Dokumen PDF"
+            aria-label="Unduh Dokumen PDF"
           >
             <Download size={18} />
           </button>
+          <button
+            type="button"
+            className="icon-close-btn"
+            onClick={onClose}
+            aria-label="Tutup"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        {/* Skill Rule 1: Interactive Toolbar (Search in PDF + Zoom + Page Filter) */}
+        {/* Interactive Toolbar (Search + Match Count + Zoom + Page Nav) */}
         <div className="pdf-skill-toolbar">
           <div className="pdf-search-row">
             <div className="pdf-search-input-wrap">
-              <Search size={13} color="#64748b" />
+              <Search size={14} color="#64748b" />
               <input
                 type="text"
-                placeholder="Cari kata di dalam dokumen PDF ini..."
+                aria-label="Cari kata kunci di dalam dokumen PDF"
+                placeholder="Cari kata kunci di dalam PDF (misal: NIB, KBLI, Risiko)..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
+              {searchTerm && (
+                <button
+                  type="button"
+                  className="clear-search-mini"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="Hapus pencarian"
+                >
+                  <X size={12} />
+                </button>
+              )}
             </div>
 
-            <div className="pdf-zoom-controls">
+            <div className="pdf-zoom-controls" aria-label="Kontrol perbesaran dokumen">
               <button
                 type="button"
                 className="zoom-btn"
-                onClick={() => setZoomLevel((z) => Math.max(85, z - 15))}
-                title="Perkecil Teks"
+                onClick={() => onChangeZoom(zoomLevel - 15)}
+                disabled={zoomLevel <= 85}
+                aria-label="Perkecil Teks"
               >
-                <ZoomOut size={13} />
+                <ZoomOut size={14} />
               </button>
               <span className="zoom-label">{zoomLevel}%</span>
               <button
                 type="button"
                 className="zoom-btn"
-                onClick={() => setZoomLevel((z) => Math.min(130, z + 15))}
-                title="Perbesar Teks"
+                onClick={() => onChangeZoom(zoomLevel + 15)}
+                disabled={zoomLevel >= 130}
+                aria-label="Perbesar Teks"
               >
-                <ZoomIn size={13} />
+                <ZoomIn size={14} />
               </button>
             </div>
           </div>
@@ -129,26 +172,51 @@ export default function DocumentPreviewModal({
               </button>
             ))}
 
-            <select
-              className="page-select-dropdown"
-              value={selectedPage}
-              onChange={(e) => setSelectedPage(e.target.value)}
-            >
-              <option value="all">Semua Hal ({attachment.pagesCount})</option>
-              {attachment.pages.map((p) => (
-                <option key={p.pageNumber} value={p.pageNumber}>
-                  Hal. {p.pageNumber}
-                </option>
-              ))}
-            </select>
+            <div className="pdf-page-controls">
+              <button
+                type="button"
+                className="page-step-btn"
+                onClick={() => handleStepPage(-1)}
+                aria-label="Halaman sebelumnya"
+              >
+                <ChevronLeft size={13} />
+              </button>
+              <select
+                className="page-select-dropdown"
+                aria-label="Pilih halaman dokumen"
+                value={selectedPage}
+                onChange={(e) => setSelectedPage(e.target.value)}
+              >
+                <option value="all">Semua Hal ({attachment.pagesCount})</option>
+                {attachment.pages.map((p) => (
+                  <option key={p.pageNumber} value={p.pageNumber}>
+                    Hal. {p.pageNumber}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="page-step-btn"
+                onClick={() => handleStepPage(1)}
+                aria-label="Halaman berikutnya"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Status Bar Keberhasilan UX-01 */}
+        {/* Status Bar */}
         <div className="pdf-viewer-status-bar">
           <div className="status-left">
-            <CheckCircle size={13} color="#16a34a" />
-            <span>In-App PDF Reader Aktif (UX-01 + Skill Rule 1)</span>
+            <CheckCircle size={14} color="#16a34a" />
+            <span>
+              {searchTerm.trim()
+                ? matchCount > 0
+                  ? `Ditemukan ${matchCount} kecocokan untuk "${searchTerm}"`
+                  : `Kata "${searchTerm}" tidak ditemukan pada halaman ini`
+                : 'In-App PDF Viewer Aktif (UX-01 + Skill Rule 1)'}
+            </span>
           </div>
           {!isCached && (
             <button
@@ -161,7 +229,7 @@ export default function DocumentPreviewModal({
           )}
         </div>
 
-        {/* Area Isi Dokumen PDF */}
+        {/* Area Lembar Dokumen PDF */}
         <div className="pdf-document-scroll">
           {pagesToShow.map((page) => (
             <div
@@ -171,18 +239,14 @@ export default function DocumentPreviewModal({
             >
               <div className="pdf-page-watermark">REPUBLIK INDONESIA • OSS INDONESIA</div>
               <div className="pdf-page-header">
-                <FileText size={15} color="#8B1E24" />
+                <FileText size={15} color="#8b1e24" />
                 <span>
                   {attachment.fileName} — Halaman {page.pageNumber} dari {attachment.pagesCount}
                 </span>
               </div>
 
-              <h3 className="pdf-page-heading">
-                {highlightText(page.heading, searchTerm)}
-              </h3>
-              <h4 className="pdf-page-subheading">
-                {highlightText(page.subheading, searchTerm)}
-              </h4>
+              <h4 className="pdf-page-heading">{highlightText(page.heading, searchTerm)}</h4>
+              <h5 className="pdf-page-subheading">{highlightText(page.subheading, searchTerm)}</h5>
 
               <div className="pdf-page-clauses">
                 {page.clauses.map((clause, idx) => (
@@ -200,7 +264,7 @@ export default function DocumentPreviewModal({
           ))}
         </div>
 
-        {/* Bottom Action Bar Alternatif Akses (UX-02 & US-02) */}
+        {/* Bottom Action Bar (UX-02) */}
         <div className="pdf-viewer-bottom-bar">
           <button
             type="button"
@@ -208,7 +272,7 @@ export default function DocumentPreviewModal({
             onClick={() => onDownload(attachment)}
           >
             <Download size={15} />
-            <span>Unduh PDF & Simpan Offline ({attachment.size})</span>
+            <span>Unduh PDF Valid & Simpan Offline ({attachment.size})</span>
           </button>
 
           <button
