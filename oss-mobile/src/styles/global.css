@@ -79,52 +79,114 @@ select:focus-visible {
   padding: 2px;
 }
 
-/* Simulator Panel */
-.simulator-outer-wrap {
-  width: 100%;
-}
-
-.simulator-panel {
-  width: 100%;
-  background: var(--color-surface);
-  border: 1.5px solid #c4b5fd;
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
-}
-
-.simulator-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.simulator-badge.skill-badge {
+/* Floating Simulator Button & Collapsible Drawer (Halaman Awal Bersih) */
+.simulator-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(135deg, var(--color-accent-hover), var(--color-accent));
-  color: var(--color-surface);
-  font-size: 11px;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(109, 40, 217, 0.25);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 5px 12px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.simulator-fab:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 30px rgba(109, 40, 217, 0.18);
+}
+
+.simulator-fab.has-warning {
+  background: #fef2f2;
+  border-color: var(--color-danger);
+  color: var(--color-danger-dark);
+}
+
+.simulator-fab-badge {
+  background: var(--color-danger);
+  color: var(--color-surface);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
   border-radius: var(--radius-full);
 }
 
-.simulator-right-controls {
+.simulator-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 90;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: var(--space-4);
 }
 
-.simulator-student {
-  font-size: 12px;
-  font-weight: 600;
+.simulator-drawer-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.simulator-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.simulator-drawer-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.simulator-drawer-title h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1.25;
+}
+
+.simulator-drawer-title p {
+  font-size: 11.5px;
   color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.simulator-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.simulator-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .viewport-switcher {
@@ -135,15 +197,22 @@ select:focus-visible {
   border: 1px solid var(--color-border);
 }
 
+.viewport-switcher.full {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
 .viewport-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
   border: none;
   background: transparent;
-  padding: 5px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -155,11 +224,10 @@ select:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
-.simulator-controls-grid {
+.simulator-controls-drawer {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }
 
 .sim-btn {
@@ -206,23 +274,6 @@ select:focus-visible {
   color: var(--color-info-dark);
 }
 
-.metrics-tracker-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-}
-
-.metrics-label {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-}
-
 .metrics-pills {
   display: flex;
   flex-wrap: wrap;
@@ -235,9 +286,10 @@ select:focus-visible {
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  padding: 3px 9px;
+  padding: 4px 9px;
   border-radius: var(--radius-full);
-  background: var(--color-border);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
 }
 
@@ -248,13 +300,13 @@ select:focus-visible {
 }
 
 .simulator-log {
-  margin-top: var(--space-2);
-  padding: 8px 12px;
+  padding: 9px 12px;
   background: var(--color-accent-light);
   border-left: 3px solid var(--color-accent);
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--color-text-primary);
+  line-height: 1.45;
 }
 
 /* Desktop App Shell (DESIGN-SYSTEM.md Section 5.1) */
@@ -2190,8 +2242,9 @@ select:focus-visible {
     box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
   }
 
-  .simulator-controls-grid {
-    grid-template-columns: 1fr 1fr;
+  .simulator-fab {
+    bottom: 74px;
+    right: 14px;
   }
 
   .summary-cards-grid {
@@ -2208,7 +2261,7 @@ select:focus-visible {
     padding: var(--space-3);
   }
 
-  .simulator-controls-grid,
+  .simulator-controls-drawer,
   .reg-fields-grid,
   .pdf-viewer-bottom-bar {
     grid-template-columns: 1fr;

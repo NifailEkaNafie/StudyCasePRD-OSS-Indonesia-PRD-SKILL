@@ -11,6 +11,14 @@ Format penulisan mengacu pada [Keep a Changelog](https://keepachangelog.com/id-I
 
 ---
 
+## [2.1.1] - 2026-11-29 (UI Polish: Clean Landing & Collapsible UX Testing Drawer)
+
+### Changed (`style`, `refactor`, `ci`)
+- **`style(simulator)`**: Menyembunyikan *SimulatorPanel* dari tampilan awal agar halaman pertama langsung menampilkan antarmuka **Beranda OSS Indonesia** yang bersih dan natural. Panel simulasi dirapikan ke dalam tombol mengambang **`Pengujian UX`** di pojok kanan bawah yang membuka *drawer* kompak saat dibutuhkan.
+- **`ci(workflow)`**: Menyelaraskan `.github/workflows/deploy.yml` menjadi pipeline verifikasi CI (`npm ci`, `npm test`, `npm run build`) agar selaras dengan deployment aktif dari branch `gh-pages`.
+
+---
+
 ## [2.1.0] - 2026-11-27 (Release: Dedicated Repo, PRD in README & GitHub Pages Deployment)
 
 ### Added & Changed (`docs`, `ci`, `build`)

@@ -30,10 +30,11 @@ import DocumentPreviewModal from './components/viewer/DocumentPreviewModal';
 import QuickSummaryModal from './components/viewer/QuickSummaryModal';
 
 export default function App() {
-  const [currentScreen, setCurrentScreen] = useState('detail'); // 'home' | 'list' | 'detail' | 'saved'
+  const [currentScreen, setCurrentScreen] = useState('home'); // 'home' | 'list' | 'detail' | 'saved'
   const [viewMode, setViewMode] = useState('responsive'); // 'responsive' | 'mobile-frame'
   const [selectedRegulation, setSelectedRegulation] = useState(REGULATIONS_DATA[0]);
   const [simulationMode, setSimulationMode] = useState('normal'); // 'normal' | 'error403' | 'timeout' | 'offline'
+  const [isSimulatorOpen, setIsSimulatorOpen] = useState(false);
 
   // Persistent Data States (AGENTS.md Section 5.5)
   const [cachedIds, setCachedIds] = useState(() => loadCachedDocIds());
@@ -201,18 +202,6 @@ export default function App() {
     <div className="app-root-wrapper">
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
 
-      <div className="simulator-outer-wrap">
-        <SimulatorPanel
-          simulationMode={simulationMode}
-          setSimulationMode={setSimulationMode}
-          viewMode={viewMode}
-          setViewMode={setViewMode}
-          verifiedMetrics={verifiedMetrics}
-          cachedCount={cachedIds.length}
-          lastActionLog={lastActionLog}
-        />
-      </div>
-
       <AppShell
         currentScreen={currentScreen}
         onNavigate={handleNavigate}
@@ -325,6 +314,18 @@ export default function App() {
         confirmLabel={confirmDialog?.confirmLabel || 'Hapus'}
         onConfirm={() => confirmDialog?.onConfirm?.()}
         onCancel={() => setConfirmDialog(null)}
+      />
+
+      <SimulatorPanel
+        isOpen={isSimulatorOpen}
+        onToggle={() => setIsSimulatorOpen((open) => !open)}
+        simulationMode={simulationMode}
+        setSimulationMode={setSimulationMode}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        verifiedMetrics={verifiedMetrics}
+        cachedCount={cachedIds.length}
+        lastActionLog={lastActionLog}
       />
     </div>
   );
